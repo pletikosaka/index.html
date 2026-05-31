@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VB 2026 Tippjáték</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:linear-gradient(135deg,#0a1628 0%,#1a3a1a 50%,#0a1628 100%);min-height:100vh;color:#fff}
+input,button{outline:none;font-family:inherit}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:rgba(255,215,0,0.3);border-radius:2px}
+#login{display:flex;align-items:center;justify-content:center;min-height:100vh}
+.box{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:40px;width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.5)}
+.inp{width:100%;padding:12px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#fff;font-size:15px;margin-bottom:12px}
+.btn-gold{width:100%;padding:13px;border-radius:10px;border:none;background:linear-gradient(135deg,#FFD700,#FFA500);color:#000;font-weight:700;font-size:15px;margin-bottom:12px;cursor:pointer}
+.btn-green{width:100%;padding:13px;border-radius:10px;border:1px solid #4CAF50;background:transparent;color:#4CAF50;font-weight:700;font-size:15px;cursor:pointer}
+.err{color:#ff6b6b;text-align:center;margin-top:8px;font-size:13px}
+#app{display:none;flex-direction:column;min-height:100vh}
+header{background:rgba(0,0,0,0.4);border-bottom:1px solid rgba(255,215,0,0.2);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.hdr-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.liga-code{background:rgba(255,215,0,0.15);border:1px solid rgba(255,215,0,0.3);border-radius:8px;padding:4px 10px;font-size:12px;color:#FFD700;font-weight:700;letter-spacing:2px}
+nav{display:flex;border-bottom:1px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.2);overflow-x:auto;flex-shrink:0}
+nav button{flex-shrink:0;padding:13px 14px;border:none;background:transparent;color:#aaa;font-weight:400;font-size:13px;border-bottom:2px solid transparent;white-space:nowrap;cursor:pointer;transition:all .2s}
+nav button.active{color:#FFD700;font-weight:700;background:rgba(255,215,0,0.1);border-bottom:2px solid #FFD700}
+.badge{margin-left:4px;background:#FFD700;color:#000;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:800}
+main{flex:1;padding:20px;max-width:700px;margin:0 auto;width:100%}
+.card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:16px;margin-bottom:12px}
+.screen{display:none}.screen.active{display:block}#screen-chat.active{display:flex;flex-direction:column}
+.welcome{background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.2);border-radius:16px;padding:24px;margin-bottom:16px;text-align:center}
+.stats-row{display:flex;gap:12px;margin-top:12px}
+.stat-box{flex:1;border-radius:10px;padding:14px;text-align:center}
+.code-display{background:rgba(0,0,0,0.3);border-radius:10px;padding:12px 20px;text-align:center;font-size:26px;font-weight:800;letter-spacing:6px;color:#FFD700;border:1px solid rgba(255,215,0,0.3)}
+.group-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.gtab{padding:8px 18px;border-radius:20px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:#aaa;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s}
+.gtab.active{border:none;background:#FFD700;color:#000}
+.match-row{display:flex;align-items:center;gap:8px;margin:10px 0}
+.team{flex:1;font-weight:600;font-size:13px}.team.r{text-align:right}
+.sinp{width:44px;text-align:center;padding:8px 4px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.1);color:#fff;font-size:16px;font-weight:700}
+.colon{color:#FFD700;font-weight:800;font-size:18px}
+.ai-hint{margin-top:8px;background:rgba(33,150,243,0.1);border-radius:8px;padding:8px 12px;font-size:12px;color:#90CAF9}
+.player-row{display:flex;align-items:center;gap:14px;border-radius:14px;padding:14px 18px;margin-bottom:10px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05)}
+.player-row.me{background:rgba(255,215,0,0.1);border-color:rgba(255,215,0,0.3)}
+.round-lbl{color:#FFD700;font-weight:800;font-size:15px;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+#screen-chat{height:calc(100vh - 115px)}
+.chat-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
+.msg-wrap{display:flex;align-items:flex-end;gap:8px}.msg-wrap.me{flex-direction:row-reverse}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.bubble-text{border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.5}
+.sys-msg{text-align:center;color:#4CAF50;font-size:12px;background:rgba(76,175,80,0.1);border-radius:8px;padding:6px 12px}
+.chat-input-row{display:flex;gap:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.1);flex-shrink:0}
+.chat-inp{flex:1;padding:12px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#fff;font-size:15px}
+.send-btn{padding:12px 20px;border-radius:10px;border:none;background:linear-gradient(135deg,#FFD700,#FFA500);color:#000;font-weight:700;font-size:18px;cursor:pointer}
+.send-btn:disabled{background:rgba(255,255,255,0.1);color:#555;cursor:default}
+.btn-ai{padding:8px 16px;border-radius:10px;border:none;background:linear-gradient(135deg,#2196F3,#1565C0);color:#fff;font-weight:600;font-size:13px;cursor:pointer}
+.btn-accept{width:100%;margin-top:8px;padding:8px;border-radius:8px;border:none;background:rgba(76,175,80,0.3);color:#4CAF50;font-weight:600;font-size:13px;cursor:pointer}
+.ai-result-box{margin-top:10px;background:rgba(33,150,243,0.1);border-radius:10px;padding:14px;border:1px solid rgba(33,150,243,0.2);text-align:center}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#FFD700;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="box">
+    <div style="text-align:center;margin-bottom:30px">
+      <div style="font-size:48px">⚽</div>
+      <div style="color:#FFD700;font-size:22px;font-weight:800">VB 2026 Tippjáték</div>
+      <div style="color:#aaa;font-size:13px;margin-top:4px">Baráti Liga</div>
+    </div>
+    <input class="inp" id="inp-name" placeholder="Beceneved"/>
+    <button class="btn-gold" onclick="createLiga()">🏆 Új liga létrehozása</button>
+    <div style="text-align:center;color:#666;font-size:13px;margin-bottom:12px">— vagy —</div>
+    <input class="inp" id="inp-code" placeholder="Liga kód (pl. AB12C)" style="letter-spacing:3px;text-align:center;text-transform:uppercase"/>
+    <button class="btn-green" onclick="joinLiga()">🤝 Csatlakozás ligához</button>
+    <div class="err" id="login-err"></div>
+  </div>
+</div>
+
+<div id="app">
+  <header>
+    <div style="display:flex;align-items:center;gap:8px"><span style="font-size:20px">⚽</span><span style="color:#FFD700;font-weight:800">VB 2026</span></div>
+    <div class="hdr-r">
+      <button id="btn-unlock" onclick="unlockKnockout()" style="display:none;padding:5px 12px;border-radius:8px;border:none;background:rgba(76,175,80,0.3);color:#4CAF50;font-size:12px;font-weight:700;cursor:pointer">🔓 Kieséses szakasz</button>
+      <span class="liga-code" id="hdr-code"></span>
+      <span style="color:#aaa;font-size:13px" id="hdr-user"></span>
+    </div>
+  </header>
+  <nav>
+    <button class="active" onclick="showScreen('home',this)">🏠 Főoldal</button>
+    <button onclick="showScreen('tips',this)">📝 Tippek</button>
+    <button onclick="showScreen('knockout',this)">🏆 Kieséses</button>
+    <button onclick="showScreen('leaderboard',this)">📊 Ranglista</button>
+    <button onclick="showScreen('ai',this)">🤖 AI</button>
+    <button id="chat-nav-btn" onclick="showScreen('chat',this)">💬 Chat</button>
+  </nav>
+  <main>
+    <!-- HOME -->
+    <div class="screen active" id="screen-home">
+      <div class="welcome">
+        <div style="font-size:40px">🏆</div>
+        <div style="font-size:22px;font-weight:800;color:#FFD700" id="welcome-name"></div>
+        <div style="color:#aaa;margin-top:4px">Pontjaid: <span style="color:#4CAF50;font-weight:700;font-size:18px" id="my-points">0</span></div>
+      </div>
+      <div class="card" id="ko-banner" style="display:none;background:rgba(76,175,80,0.1);border-color:rgba(76,175,80,0.3);text-align:center;padding:20px">
+        <div style="font-size:24px">🏆</div><div style="font-weight:700;color:#4CAF50">Kieséses szakasz aktív!</div>
+        <div style="color:#aaa;font-size:13px;margin-top:4px">Tippelj a nyolcaddöntőktől a döntőig!</div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:8px">📤 Liga meghívó</div>
+        <div style="color:#aaa;font-size:13px;margin-bottom:10px">Küldd el ezt a kódot a haveraidnak:</div>
+        <div class="code-display" id="home-code"></div>
+      </div>
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:12px">📊 Összefoglaló</div>
+        <div class="stats-row">
+          <div class="stat-box" style="background:rgba(76,175,80,0.15)"><div style="font-size:22px;font-weight:800;color:#4CAF50" id="stat-tips">0</div><div style="color:#aaa;font-size:12px">Beadott tipped</div></div>
+          <div class="stat-box" style="background:rgba(255,152,0,0.15)"><div style="font-size:22px;font-weight:800;color:#FF9800" id="stat-miss">12</div><div style="color:#aaa;font-size:12px">Hiányzó tipped</div></div>
+          <div class="stat-box" style="background:rgba(33,150,243,0.15)"><div style="font-size:22px;font-weight:800;color:#2196F3" id="stat-players">1</div><div style="color:#aaa;font-size:12px">Játékos</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- TIPS -->
+    <div class="screen" id="screen-tips">
+      <div style="font-weight:700;font-size:18px;margin-bottom:12px">📝 Csoportmeccsek</div>
+      <div class="group-tabs" id="group-tabs"></div>
+      <div id="matches-list"></div>
+    </div>
+    <!-- KNOCKOUT -->
+    <div class="screen" id="screen-knockout">
+      <div style="font-weight:700;font-size:18px;margin-bottom:4px">🏆 Kieséses szakasz</div>
+      <div id="ko-content"></div>
+    </div>
+    <!-- LEADERBOARD -->
+    <div class="screen" id="screen-leaderboard">
+      <div style="font-weight:700;font-size:18px;margin-bottom:16px">📊 Ranglista</div>
+      <div id="lb-list"></div>
+    </div>
+    <!-- AI -->
+    <div class="screen" id="screen-ai">
+      <div style="font-weight:700;font-size:18px;margin-bottom:4px">🤖 AI Elemzés</div>
+      <div style="color:#aaa;font-size:13px;margin-bottom:16px">Kattints egy meccsre AI előrejelzéshez!</div>
+      <div id="ai-list"></div>
+    </div>
+    <!-- CHAT -->
+    <div class="screen" id="screen-chat">
+      <div style="font-weight:700;font-size:18px;margin-bottom:2px">💬 Liga Chat</div>
+      <div style="color:#aaa;font-size:12px;margin-bottom:10px">Írj <b style="color:#FFD700">@ai</b>-val az AI asszisztensnek!</div>
+      <div class="chat-msgs" id="chat-msgs"></div>
+      <div class="chat-input-row">
+        <input class="chat-inp" id="chat-inp" placeholder="Írj üzenetet... (vagy @ai kérdésed)" onkeydown="if(event.key==='Enter')sendChat()"/>
+        <button class="send-btn" id="send-btn" onclick="sendChat()">➤</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const DB = "https://vb2026tipp-default-rtdb.europe-west1.firebasedatabase.app";
+
+// ── Firebase REST helpers ──
+async function fbGet(path) {
+  const r = await fetch(`${DB}/${path}.json`);
+  return r.ok ? r.json() : null;
+}
+async function fbSet(path, data) {
+  await fetch(`${DB}/${path}.json`, {method:"PUT", body:JSON.stringify(data)});
+}
+async function fbPatch(path, data) {
+  await fetch(`${DB}/${path}.json`, {method:"PATCH", body:JSON.stringify(data)});
+}
+async function fbPush(path, data) {
+  await fetch(`${DB}/${path}.json`, {method:"POST", body:JSON.stringify(data)});
+}
+
+// Polling-based realtime (every 3s)
+let pollInterval = null;
+function startPolling(cb) {
+  if (pollInterval) clearInterval(pollInterval);
+  cb(); // immediate
+  pollInterval = setInterval(cb, 3000);
+}
+
+// ── DATA ──
+const MG = [
+  {id:1,group:"A",home:"🇺🇸 USA",away:"🇿🇦 Dél-Afrika",date:"2026-06-11"},
+  {id:2,group:"A",home:"🇲🇽 Mexikó",away:"🇨🇦 Kanada",date:"2026-06-12"},
+  {id:3,group:"B",home:"🇩🇪 Németország",away:"🇯🇵 Japán",date:"2026-06-12"},
+  {id:4,group:"B",home:"🇫🇷 Franciaország",away:"🇦🇺 Ausztrália",date:"2026-06-13"},
+  {id:5,group:"C",home:"🇧🇷 Brazília",away:"🇳🇬 Nigéria",date:"2026-06-13"},
+  {id:6,group:"C",home:"🇦🇷 Argentína",away:"🇨🇱 Chile",date:"2026-06-14"},
+  {id:7,group:"D",home:"🏴󠁧󠁢󠁥󠁮󠁧󠁿 Anglia",away:"🇮🇷 Irán",date:"2026-06-14"},
+  {id:8,group:"D",home:"🇵🇹 Portugália",away:"🇲🇦 Marokkó",date:"2026-06-15"},
+  {id:9,group:"E",home:"🇪🇸 Spanyolország",away:"🇰🇷 Dél-Korea",date:"2026-06-15"},
+  {id:10,group:"E",home:"🇧🇪 Belgium",away:"🇸🇳 Szenegál",date:"2026-06-16"},
+  {id:11,group:"F",home:"🇳🇱 Hollandia",away:"🇵🇱 Lengyelország",date:"2026-06-16"},
+  {id:12,group:"F",home:"🇭🇷 Horvátország",away:"🇺🇾 Uruguay",date:"2026-06-17"},
+];
+const MK = [
+  {id:101,round:"Nyolcaddöntő",home:"A1",away:"B2",date:"2026-06-28"},
+  {id:102,round:"Nyolcaddöntő",home:"B1",away:"A2",date:"2026-06-28"},
+  {id:103,round:"Nyolcaddöntő",home:"C1",away:"D2",date:"2026-06-29"},
+  {id:104,round:"Nyolcaddöntő",home:"D1",away:"C2",date:"2026-06-29"},
+  {id:105,round:"Nyolcaddöntő",home:"E1",away:"F2",date:"2026-06-30"},
+  {id:106,round:"Nyolcaddöntő",home:"F1",away:"E2",date:"2026-06-30"},
+  {id:201,round:"Negyeddöntő",home:"ND1 győztese",away:"ND2 győztese",date:"2026-07-04"},
+  {id:202,round:"Negyeddöntő",home:"ND3 győztese",away:"ND4 győztese",date:"2026-07-04"},
+  {id:203,round:"Negyeddöntő",home:"ND5 győztese",away:"ND6 győztese",date:"2026-07-05"},
+  {id:301,round:"Elődöntő",home:"NED1 győztese",away:"NED2 győztese",date:"2026-07-09"},
+  {id:302,round:"Elődöntő",home:"NED3 győztese",away:"NED4 győztese",date:"2026-07-10"},
+  {id:401,round:"Bronzmérkőzés",home:"ED1 vesztese",away:"ED2 vesztese",date:"2026-07-13"},
+  {id:402,round:"Döntő",home:"ED1 győztese",away:"ED2 győztese",date:"2026-07-19"},
+];
+const ROUND_ORDER = ["Nyolcaddöntő","Negyeddöntő","Elődöntő","Bronzmérkőzés","Döntő"];
+const AI_PREDS = {
+  1:{home:2,away:1,reason:"Az USA hazai pályaelőnyt élvez."},
+  2:{home:1,away:1,reason:"Kiegyensúlyozott mérkőzés."},
+  3:{home:2,away:0,reason:"Németország technikai fölénye dönt."},
+  4:{home:3,away:1,reason:"Franciaország favorit."},
+  5:{home:3,away:0,reason:"Brazília a favorit."},
+  6:{home:2,away:1,reason:"Argentína erős csapat."},
+  7:{home:2,away:0,reason:"Anglia rutinja dönt."},
+  8:{home:2,away:1,reason:"Portugália támadóereje meghatározó."},
+  9:{home:2,away:1,reason:"Spanyolország dominál."},
+  10:{home:1,away:1,reason:"Szenegál meglepetést hozhat."},
+  11:{home:2,away:1,reason:"Hollandia minősége dönt."},
+  12:{home:1,away:2,reason:"Uruguay tapasztalt csapat."},
+};
+
+// ── STATE ──
+let username="", ligaCode="", ligaData=null, myTips={}, aiResults={}, activeGroup="A", knockoutUnlocked=false, chatCount=0;
+
+function calcPoints(tips) {
+  let pts=0;
+  Object.entries(tips||{}).forEach(([mid,t]) => {
+    const p=AI_PREDS[+mid]; if(!p) return;
+    const cw=(t.home>t.away&&p.home>p.away)||(t.home<t.away&&p.home<p.away)||(t.home===t.away&&p.home===p.away);
+    if(cw) pts+=1;
+    if(t.home===p.home&&t.away===p.away) pts+=2;
+  });
+  return pts;
+}
+
+// ── LOGIN ──
+async function createLiga() {
+  const name = document.getElementById('inp-name').value.trim();
+  if(!name){document.getElementById('login-err').textContent="Add meg a nevedet!";return;}
+  const code = Math.random().toString(36).substring(2,7).toUpperCase();
+  await fbSet(`ligas/${code}`, {
+    code, knockoutUnlocked:false,
+    players:{[name]:{name,points:0,tips:{}}},
+    chat:{}
+  });
+  username=name; ligaCode=code;
+  startApp();
+}
+
+async function joinLiga() {
+  const name = document.getElementById('inp-name').value.trim();
+  const code = document.getElementById('inp-code').value.trim().toUpperCase();
+  if(!name){document.getElementById('login-err').textContent="Add meg a nevedet!";return;}
+  if(!code){document.getElementById('login-err').textContent="Add meg a liga kódját!";return;}
+  const liga = await fbGet(`ligas/${code}`);
+  if(!liga){document.getElementById('login-err').textContent="Érvénytelen liga kód!";return;}
+  if(!liga.players||!liga.players[name]) {
+    await fbPatch(`ligas/${code}/players`, {[name]:{name,points:0,tips:{}}});
+  }
+  username=name; ligaCode=code;
+  startApp();
+}
+
+// ── APP ──
+function startApp() {
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('hdr-code').textContent='🔑 '+ligaCode;
+  document.getElementById('hdr-user').textContent='👤 '+username;
+  document.getElementById('welcome-name').textContent='Üdv, '+username+'!';
+  document.getElementById('home-code').textContent=ligaCode;
+  buildGroupTabs();
+  buildAIList();
+  startPolling(pollData);
+}
+
+async function pollData() {
+  const data = await fbGet(`ligas/${ligaCode}`);
+  if(!data) return;
+  ligaData = data;
+  knockoutUnlocked = data.knockoutUnlocked||false;
+  myTips = data.players?.[username]?.tips||{};
+  renderAll();
+  // chat count badge
+  const msgs = Object.values(data.chat||{});
+  if(msgs.length !== chatCount) {
+    chatCount = msgs.length;
+    renderChat(data.chat);
+    document.getElementById('chat-nav-btn').innerHTML = `💬 Chat${msgs.length>0?`<span class="badge">${msgs.length}</span>`:''}`;
+  }
+}
+
+function renderAll() {
+  document.getElementById('btn-unlock').style.display = knockoutUnlocked?'none':'block';
+  document.getElementById('ko-banner').style.display = knockoutUnlocked?'block':'none';
+  const tc = Object.keys(myTips).length;
+  document.getElementById('stat-tips').textContent = tc;
+  document.getElementById('stat-miss').textContent = MG.length-tc;
+  document.getElementById('stat-players').textContent = Object.keys(ligaData?.players||{}).length;
+  document.getElementById('my-points').textContent = ligaData?.players?.[username]?.points||0;
+  renderMatchList();
+  renderLeaderboard();
+  renderKnockout();
+}
+
+// ── GROUP TABS ──
+function buildGroupTabs() {
+  const el = document.getElementById('group-tabs');
+  el.innerHTML = ["A","B","C","D","E","F"].map(g =>
+    `<button class="gtab${g==='A'?' active':''}" onclick="setGroup('${g}',this)">${g} csoport</button>`
+  ).join('');
+}
+
+function setGroup(g, btn) {
+  activeGroup=g;
+  document.querySelectorAll('.gtab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMatchList();
+}
+
+function renderMatchList() {
+  document.getElementById('matches-list').innerHTML = MG.filter(m=>m.group===activeGroup).map(m => {
+    const t=myTips[m.id]||{}, ai=AI_PREDS[m.id];
+    return `<div class="card">
+      <div style="color:#aaa;font-size:11px;margin-bottom:8px">📅 ${m.date} · ${m.group} csoport</div>
+      <div class="match-row">
+        <div class="team r">${m.home}</div>
+        <input class="sinp" type="number" min="0" max="20" value="${t.home??''}" placeholder="-" oninput="saveTip(${m.id},'home',this.value)"/>
+        <span class="colon">:</span>
+        <input class="sinp" type="number" min="0" max="20" value="${t.away??''}" placeholder="-" oninput="saveTip(${m.id},'away',this.value)"/>
+        <div class="team">${m.away}</div>
+      </div>
+      ${ai?`<div class="ai-hint">🤖 AI: <b>${ai.home}:${ai.away}</b> — ${ai.reason}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ── SAVE TIP ──
+const tipBuf={}, tipTimers={};
+function saveTip(matchId, side, val) {
+  if(val==='') return;
+  if(!tipBuf[matchId]) tipBuf[matchId]={...(myTips[matchId]||{})};
+  tipBuf[matchId][side]=parseInt(val);
+  clearTimeout(tipTimers[matchId]);
+  tipTimers[matchId]=setTimeout(async()=>{
+    const t=tipBuf[matchId];
+    if(t.home===undefined||t.away===undefined) return;
+    myTips[matchId]=t;
+    const pts=calcPoints(myTips);
+    await fbPatch(`ligas/${ligaCode}/players/${username}`,{tips:myTips,points:pts});
+  },600);
+}
+
+// ── LEADERBOARD ──
+function renderLeaderboard() {
+  const players = Object.values(ligaData?.players||{}).sort((a,b)=>b.points-a.points);
+  const medals=["🥇","🥈","🥉"];
+  document.getElementById('lb-list').innerHTML = players.map((p,i)=>`
+    <div class="player-row${p.name===username?' me':''}">
+      <div style="font-size:22px;width:36px;text-align:center">${medals[i]||`${i+1}.`}</div>
+      <div style="flex:1">
+        <div style="font-weight:700">${p.name}${p.name===username?' <span style="color:#FFD700;font-size:12px">(te)</span>':''}</div>
+        <div style="color:#aaa;font-size:12px">${Object.keys(p.tips||{}).length} tipp</div>
+      </div>
+      <div style="font-weight:800;font-size:22px;color:${i===0?'#FFD700':'#fff'}">${p.points} <span style="font-size:12px;color:#aaa;font-weight:400">pont</span></div>
+    </div>
+  `).join('')+(players.length<=1?`<div style="text-align:center;color:#aaa;margin-top:20px;font-size:14px">Hívd meg a haveraidat a <b style="color:#FFD700">${ligaCode}</b> kóddal! 🎉</div>`:'');
+}
+
+// ── KNOCKOUT ──
+async function unlockKnockout() {
+  await fbPatch(`ligas/${ligaCode}`,{knockoutUnlocked:true});
+  await fbPush(`ligas/${ligaCode}/chat`,{from:"⚽ Rendszer",text:"🏆 A kieséses szakasz megnyílt! Tippeljetek a nyolcaddöntőkre!",ts:Date.now(),type:"system"});
+}
+
+function renderKnockout() {
+  const el = document.getElementById('ko-content');
+  if(!knockoutUnlocked) {
+    el.innerHTML=`<div class="card" style="text-align:center;padding:40px">
+      <div style="font-size:48px;margin-bottom:12px">🔒</div>
+      <div style="font-weight:700;font-size:18px;margin-bottom:8px">Még nem nyílt meg</div>
+      <div style="color:#aaa;margin-bottom:20px">A liga adminja nyithatja meg a csoportkörök után.</div>
+      <button style="padding:12px 28px;border-radius:12px;border:none;background:linear-gradient(135deg,#4CAF50,#2E7D32);color:#fff;font-weight:700;font-size:15px;cursor:pointer" onclick="unlockKnockout()">🔓 Megnyitás most</button>
+    </div>`;
+    return;
+  }
+  const rounds=[...new Set(MK.map(m=>m.round))].sort((a,b)=>ROUND_ORDER.indexOf(a)-ROUND_ORDER.indexOf(b));
+  el.innerHTML=rounds.map(round=>{
+    const icon=round==="Döntő"?"🏆":round==="Elődöntő"?"🔥":round==="Negyeddöntő"?"⚡":"⚽";
+    return `<div class="round-lbl">${icon} ${round}</div>`+MK.filter(m=>m.round===round).map(m=>{
+      const t=myTips[m.id]||{}, ai=aiResults[m.id];
+      return `<div class="card${round==='Döntő'?' gold':''}">
+        <div style="color:#aaa;font-size:11px;margin-bottom:8px">📅 ${m.date}</div>
+        <div class="match-row">
+          <div class="team r" style="font-size:12px">${m.home}</div>
+          <input class="sinp" type="number" min="0" max="20" value="${t.home??''}" placeholder="-" oninput="saveTip(${m.id},'home',this.value)"/>
+          <span class="colon">:</span>
+          <input class="sinp" type="number" min="0" max="20" value="${t.away??''}" placeholder="-" oninput="saveTip(${m.id},'away',this.value)"/>
+          <div class="team" style="font-size:12px">${m.away}</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn-ai" style="flex:1;padding:7px;font-size:12px" onclick="getAI(${m.id},'${m.home}','${m.away}','${m.round}',this)">🤖 AI tipp</button>
+          ${ai?`<button class="btn-accept" style="flex:1;margin-top:0" onclick="saveTip(${m.id},'home',${ai.home});saveTip(${m.id},'away',${ai.away})">✅ Elfogadom</button>`:''}
+        </div>
+        ${ai?`<div class="ai-hint" style="margin-top:8px">🤖 ${ai.home}:${ai.away} — ${ai.reason}</div>`:''}
+      </div>`;
+    }).join('');
+  }).join('');
+}
+
+// ── AI ──
+function buildAIList() {
+  document.getElementById('ai-list').innerHTML=[...MG,...MK].map(m=>`
+    <div class="card" id="aic-${m.id}">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div>
+          <div style="font-weight:600;font-size:14px">${m.home} <span style="color:#FFD700">vs</span> ${m.away}</div>
+          <div style="color:#aaa;font-size:12px">${m.date} · ${m.round||m.group+' csoport'}</div>
+        </div>
+        <button class="btn-ai" onclick="getAI(${m.id},'${m.home}','${m.away}','${m.round||m.group+' csoport'}',this)">🤖 Elemzés</button>
+      </div>
+      <div id="air-${m.id}"></div>
+    </div>
+  `).join('');
+}
+
+async function getAI(id, home, away, round, btn) {
+  if(btn){btn.innerHTML='<span class="spinner"></span>Elemzés...';btn.disabled=true;}
+  try {
+    const res=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:250,
+        messages:[{role:"user",content:`Te egy fociszakértő vagy. Elemezd ezt a 2026-os FIFA VB mérkőzést. Válaszolj CSAK JSON formátumban, semmi más:\nHazai: ${home}\nVendég: ${away}\nSzakasz: ${round}\n{"home":SZÁM,"away":SZÁM,"reason":"max 1 mondat magyarul"}`}]})
+    });
+    const data=await res.json();
+    const parsed=JSON.parse((data.content?.[0]?.text||"{}").replace(/```json|```/g,"").trim());
+    aiResults[id]=parsed;
+    const el=document.getElementById(`air-${id}`);
+    if(el) el.innerHTML=`<div class="ai-result-box">
+      <div style="font-weight:700;font-size:20px;color:#64B5F6;margin-bottom:6px">${parsed.home} : ${parsed.away}</div>
+      <div style="color:#90CAF9;font-size:13px">${parsed.reason}</div>
+      <button class="btn-accept" onclick="saveTip(${id},'home',${parsed.home});saveTip(${id},'away',${parsed.away})">✅ Elfogadom ezt a tippet</button>
+    </div>`;
+    renderKnockout();
+  } catch(e){console.error(e);}
+  if(btn){btn.innerHTML='🤖 Elemzés';btn.disabled=false;}
+}
+
+// ── CHAT ──
+function renderChat(chatObj) {
+  const msgs=Object.values(chatObj||{}).sort((a,b)=>a.ts-b.ts);
+  const el=document.getElementById('chat-msgs');
+  if(!msgs.length){el.innerHTML='<div style="text-align:center;color:#555;margin-top:40px;font-size:14px">Még nincs üzenet. Kezdj el csevegni! 💬</div>';return;}
+  el.innerHTML=msgs.map(msg=>{
+    const isMe=msg.from===username,isAI=msg.type==='ai',isSys=msg.type==='system';
+    if(isSys) return `<div class="sys-msg">${msg.text}</div>`;
+    const avatarBg=isAI?'linear-gradient(135deg,#2196F3,#1565C0)':isMe?'linear-gradient(135deg,#FFD700,#FFA500)':'linear-gradient(135deg,#555,#333)';
+    const bubbleBg=isMe?'rgba(255,215,0,0.15)':isAI?'rgba(33,150,243,0.15)':'rgba(255,255,255,0.08)';
+    const bubbleBorder=isMe?'rgba(255,215,0,0.2)':isAI?'rgba(33,150,243,0.2)':'rgba(255,255,255,0.1)';
+    return `<div class="msg-wrap${isMe?' me':''}">
+      <div class="avatar" style="background:${avatarBg}">${isAI?'🤖':msg.from[0].toUpperCase()}</div>
+      <div>
+        <div style="font-size:11px;color:#666;margin-bottom:3px;text-align:${isMe?'right':'left'}">${msg.from}</div>
+        <div class="bubble-text" style="background:${bubbleBg};border:1px solid ${bubbleBorder};max-width:260px">${msg.text}</div>
+      </div>
+    </div>`;
+  }).join('');
+  el.scrollTop=el.scrollHeight;
+}
+
+async function sendChat() {
+  const inp=document.getElementById('chat-inp');
+  const msg=inp.value.trim();
+  if(!msg) return;
+  inp.value='';
+  document.getElementById('send-btn').disabled=true;
+  await fbPush(`ligas/${ligaCode}/chat`,{from:username,text:msg,ts:Date.now(),type:'user'});
+  if(msg.toLowerCase().startsWith('@ai')) {
+    try {
+      const res=await fetch("https://api.anthropic.com/v1/messages",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:200,
+          messages:[{role:"user",content:`Te egy 2026-os FIFA VB tippjáték asszisztens vagy. Válaszolj röviden, barátságosan magyarul: ${msg.replace(/@ai/i,'').trim()}`}]})
+      });
+      const data=await res.json();
+      const reply=data.content?.[0]?.text||"Nem tudok válaszolni.";
+      await fbPush(`ligas/${ligaCode}/chat`,{from:"🤖 AI",text:reply,ts:Date.now()+1,type:'ai'});
+    } catch {
+      await fbPush(`ligas/${ligaCode}/chat`,{from:"🤖 AI",text:"Hiba történt, próbáld újra!",ts:Date.now()+1,type:'ai'});
+    }
+  }
+  document.getElementById('send-btn').disabled=false;
+  await pollData();
+}
+
+// ── NAV ──
+function showScreen(name, btn) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='knockout') renderKnockout();
+}
+</script>
+</body>
+</html>
